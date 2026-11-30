@@ -1,5 +1,10 @@
 # UT03 · Hibernate: guía de configuración
 
+> **Proyecto actual:** [conf/README.md](conf/README.md). `conf/` ya utiliza
+> Hibernate 6, `jakarta.persistence` y SQLite e incluye los apartados 8.1–8.5.
+> La guía histórica de abajo corresponde a los ejemplos Hibernate 5/H2 del
+> material; no hay que cambiar las dependencias de `conf/` para seguirla.
+
 Guía para montar tú mismo el entorno Hibernate del Tema 4 (UT03) y empezar las
 actividades con la configuración ya funcionando. Sustituye a los vídeos largos del
 aula: aquí está el orden de los pasos, qué hace cada línea y qué necesita cada
