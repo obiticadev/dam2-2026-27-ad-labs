@@ -17,8 +17,6 @@
 
         <!-- Registra la entidad Usuario en Hibernate -->
         <mapping class="modelo.Usuario"/>
-
-        <!-- Cada apartado tiene sus entidades y tablas para no mezclar los ejemplos -->
         <mapping class="modelo.ejercicio81.Profesor"/>
         <mapping class="modelo.ejercicio81.Direccion"/>
         <mapping class="modelo.ejercicio82.Profesor"/>

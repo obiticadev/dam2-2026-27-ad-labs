@@ -19,11 +19,11 @@ public class Ejercicio81 {
                     Profesor profesor = new Profesor(1, "Juan", "Perez", "García");
                     profesor.setDireccion(direccion);
 
-                    // Solo persistimos Profesor. La cascada inserta también Direccion.
+                    // Solo persistimos Profesor, la cascada inserta también Direccion
                     sesion.persist(profesor);
                 }
 
-                // Relee desde SQLite, no desde los objetos que acabamos de crear.
+                // Relee desde SQLite, no desde los objetos que acabamos de crear
                 sesion.flush();
                 sesion.clear();
                 Profesor recuperado = sesion.get(Profesor.class, 1);

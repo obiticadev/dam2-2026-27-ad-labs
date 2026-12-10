@@ -17,7 +17,7 @@ public class Main {
                 Usuario recuperado = sesion.get(Usuario.class, 2);
                 boolean nuevo = recuperado == null;
                 if (nuevo) {
-                    sesion.persist(new Usuario(2, "Mate2"));
+                    sesion.persist(new Usuario(2, "Mateo2"));
                     // Envía el INSERT a SQLite y limpia la caché de la sesión para releer el
                     // usuario
                     sesion.flush();
