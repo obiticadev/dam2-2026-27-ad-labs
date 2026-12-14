@@ -1,0 +1,8 @@
+# Maven portable y repositorio local usados para preparar lib/
+offline/herramientas/
+
+# JDK portable (unos 300 MB); los scripts lo buscan en proyecto/jdk
+proyecto/jdk/
+
+# Solo la base generada; un .db aportado por el enunciado sí se conserva.
+proyecto/**/datos/base.db
