@@ -4,6 +4,8 @@
 
 A continuación enuncio tres ejercicios que se pueden hacer en orden y sobre la misma base de datos.
 
+En las soluciones de este proyecto, cada ejecución prepara una copia nueva de la base a partir de [`inicial.sql`](../src/main/resources/inicial.sql). Abre `Examen-14-dic` en VS Code; no hace falta ejecutar `PrepararBase` antes de probarlas.
+
 En el primero, se dará de alta un profesor con dos correos, modificarás uno y eliminarás el alta de prueba. En el segundo, corregirás un correo que ya existía para observar qué ocurre cuando una entidad sale del contexto de persistencia. En el tercero, buscarás profesores por apellido mediante HQL.
 
 
@@ -65,6 +67,7 @@ Mapea en `Profesor` la colección `Set<CorreoElectronico> correosElectronicos` c
 
 Agrupa cada operación de escritura en una transacción y haz `rollback` si falla. Al terminar deben quedar los cuatro profesores y los cuatro correos iniciales.
 
+**Ejecutar y comprobar.** Abre [`Ejercicio1Crud.java`](../src/main/java/programas/Ejercicio1Crud.java) y pulsa **Run** encima de `main`, o elige **Profesor y Correo · 1. CRUD** en **Run and Debug** y pulsa `Ctrl+F5`. Debes ver el alta de Elena y sus dos correos, la nueva dirección `tutoria.soto@centro.example` y, al final, `Baja comprobada: profesor 5 = true, correo 105 = true, correo 106 = true`.
 
 
 ## Ejercicio 2 · Corregir un correo con merge() e inTransaction()
@@ -105,6 +108,8 @@ fabrica.inTransaction(sesion -> {
 
 ### Resultado esperado al finalizar
 
+**Ejecutar y comprobar.** Abre [`Ejercicio2Merge.java`](../src/main/java/programas/Ejercicio2Merge.java) y pulsa **Run** encima de `main`, o elige **Profesor y Correo · 2. Merge** en **Run and Debug** y pulsa `Ctrl+F5`. La dirección inicial debe contener `martn`. Los cuatro `contains` deben dar, en orden, `true`, `false`, `false`, `true`. Las dos últimas líneas son:
+
 ```text
 Correo 103 | luis.martin@centro.example | Profesor 2
 Total de correos: 4
@@ -123,6 +128,8 @@ Secretaría necesita un listado de los profesores que comparten un primer apelli
 - Construye una consulta HQL que devuelva objetos `Profesor` cuyo atributo `ape1` coincida con el apellido introducido. Pasa el valor mediante el parámetro nombrado `:apellido` y asígnalo con `setParameter`.
 - Ordena los resultados por segundo apellido y, en caso de empate, por nombre, ambos en orden ascendente.
 - Muestra una línea por profesor con su identificador, nombre y apellidos. Al final, indica cuántos profesores se han encontrado. Si la lista está vacía, muestra un mensaje que incluya el apellido buscado.
+
+**Ejecutar y comprobar.** Abre [`Ejercicio3Hql.java`](../src/main/java/programas/Ejercicio3Hql.java) y pulsa **Run** encima de `main`, o elige **Profesor y Correo · 3. HQL** en **Run and Debug** y pulsa `Ctrl+F5`. Escribe el apellido en la terminal integrada. Haz una ejecución por cada prueba:
 
 Prueba con **García**. La salida esperada es la siguiente. Fíjate en que Marta aparece antes que Ana porque su segundo apellido es Alonso.
 

@@ -1,3 +1,5 @@
 {
-    "java.debug.settings.onBuildFailureProceed": true
+    "java.debug.settings.onBuildFailureProceed": false,
+    "java.debug.settings.console": "integratedTerminal",
+    "java.import.maven.enabled": false
 }

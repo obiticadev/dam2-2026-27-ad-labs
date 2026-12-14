@@ -1,3 +1,11 @@
 # Enunciado
 
-Pegar aquí el enunciado completo del ejercicio: modelo, datos iniciales, operaciones y salida esperada.
+continuar_operando: si
+
+## Qué he entendido
+
+Pendiente de recibir el archivo del ejercicio.
+
+## Qué he hecho
+
+Todavía no se ha iniciado la solución.

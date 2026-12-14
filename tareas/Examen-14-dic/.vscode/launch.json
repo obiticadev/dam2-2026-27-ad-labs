@@ -1,0 +1,68 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "Entrega 1 · Primera inserción",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "entrega1.PrimeraInsercion"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "8.1 · Uno a uno unidireccional",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "relaciones.ejercicio81.Ejercicio81"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "8.2 · Uno a uno bidireccional",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "relaciones.ejercicio82.Ejercicio82"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "8.3 · Uno a muchos con Set",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "relaciones.ejercicio83.Ejercicio83"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "8.4 · Uno a muchos con List",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "relaciones.ejercicio84.Ejercicio84"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "8.5 · Muchos a muchos",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "relaciones.ejercicio85.Ejercicio85"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "Profesor y Correo · 1. CRUD",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "programas.Ejercicio1Crud"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "Profesor y Correo · 2. Merge",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "programas.Ejercicio2Merge"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "Profesor y Correo · 3. HQL",
+            "projectName": "Ejemplos-UT03",
+            "mainClass": "programas.Ejercicio3Hql"
+        }
+    ]
+}

@@ -9,34 +9,34 @@ Proyecto Java 21 + Hibernate 7 + SQLite que se ejecuta sin Maven ni internet (`j
 | Configuración | `src/main/resources/hibernate.cfg.xml` |
 | Modelos | `src/main/java/modelo/*.java` |
 | Programas | `src/main/java/programas/*.java` |
+| Interpretación y resumen | `enunciado/enunciado.md` |
 
 Solo si el enunciado lo pide: `src/main/java/utils/HibernateUtils.java` y `pom.xml`. El resto (`herramientas/`, `ejecutar.*`, `jdk/`, `lib/`, `datos/`, `ejemplos/`) es apoyo y no se entrega.
 
-Los entregables vienen con una **muestra** (Autor/Libro) que hay que adaptar, no ampliar:
+El proyecto principal parte vacío: `modelo/` no tiene entidades, `hibernate.cfg.xml` no tiene mappings y `Main.java` tiene un `main` vacío. Se pueden colocar directamente los archivos de `chuleta-ad-personal.html` en las rutas de arriba para completar después el ejercicio.
 
-- `modelo/Autor.java` y `Libro.java`: entidades de muestra con los tipos y relaciones comentados. Renombrarlas o sustituirlas por las del enunciado y borrar las que sobren.
-- `hibernate.cfg.xml`: configuración comentada con los `<mapping>` de la muestra.
-- `programas/Main.java`: `main` limpio (solo llamadas comentadas de ejemplo) y debajo las herramientas `private static`, concretas para Autor/Libro y **sin genéricos** (`insertarAutor`, `buscarAutor`, `buscarLibro`, `listarLibros`, `modificarPrecioLibro`, `actualizarLibro`, `eliminarAutor`, `contarLibros`, `buscarLibrosMasBaratosQue`, `buscarAutorConLibros`, `listarTitulosYPaginas`, `precioMedioLibros`, `marcarLibrosNoDisponibles`, `leerTexto`, `leerEntero`). Cada herramienta es independiente: ninguna llama a otra.
+En `ejemplos/autores-libros/` están las entidades comentadas y el programa de muestra con las herramientas `private static` concretas e independientes. Copiar solo las que pida el ejercicio si todavía no están generadas.
 
-## Al recibir «ya»
+## Al recibir «ya» o al detectar un archivo nuevo
 
-1. Leer todo `enunciado/`: `enunciado.md` y los archivos aportados (`.sql`, `.db`, imágenes, PDF).
-2. Leer `README.md`. Consultar `ejemplos/autores-libros/` (todas las herramientas en uso) y `ejemplos/profesores/` (ejercicio real resuelto).
+1. Leer el enunciado en los archivos aportados dentro de `enunciado/` (`.sql`, `.db`, imágenes, PDF, etc.). Escribir enseguida en `enunciado/enunciado.md`, bajo «Qué he entendido», qué pide el ejercicio. En un ejercicio nuevo, dejar «Qué he hecho» como pendiente hasta que haya avances. En una reanudación, conservar lo ya registrado y actualizarlo a partir de los archivos actuales. Editar solo esas secciones: la línea `continuar_operando:` la controla el usuario.
+2. Leer `README.md` y al menos el ejercicio de clase más parecido en `ejemplos/clase/` o `ejemplos/profesores/`. Usar su organización y su forma de escribir entidades, configuración y operaciones. Consultar `ejemplos/autores-libros/` si hace falta otra herramienta del tema. Si el enunciado se aparta de los ejemplos, adaptar la solución a lo que pide. Si hay una ambigüedad que no impide avanzar, tomar una decisión razonable y anotarla en el resumen.
 3. Preparar los datos:
    - `.db`: copiarlo a `datos/` y apuntar `hibernate.connection.url` a él. No ejecutar `PrepararBase`.
-   - `.sql`: copiarlo a `datos/inicial.sql` y ejecutar `ejecutar.cmd PrepararBase`.
+   - `.sql`: copiarlo a `datos/inicial.sql` sin ejecutarlo. Dejar preparada la carga para que el usuario pueda consultar los datos cuando ejecute el ejercicio. Si la carga debe hacerse aparte, indicar cómo hacerlo en el resumen.
    - Nada: dejar `hbm2ddl.auto=update`.
-4. Modelos: adaptar o sustituir `Autor`/`Libro` por las entidades del enunciado, con los nombres exactos de tablas y columnas. Borrar las entidades de muestra que no se usen y sus comentarios de guía.
-5. Configuración: un `<mapping>` por entidad, quitar los de la muestra, ajustar la URL. Quitar los comentarios de guía que no aporten.
-6. Programas: escribir el ejercicio en `main` como llamadas a las herramientas (quitar las líneas de ejemplo comentadas y la línea de `contarLibros`). Adaptar las herramientas a las entidades del enunciado copiándolas y renombrándolas (`buscarAutor` → `buscarDepartamento`), sin genéricos (`Class<T>`, `T`) ni lambdas: el usuario prefiere métodos concretos. Mantener el `finally` que cierra la `SessionFactory`. **Borrar las herramientas que no se usen.** Si el enunciado pide un programa por ejercicio, una clase por ejercicio en `programas/` (con sus herramientas necesarias copiadas, porque son independientes), con los nombres que indique el enunciado. Si el enunciado exige una forma concreta (transacciones explícitas, `inTransaction`, `fromTransaction`, `contains`...), escribir ese código directamente en lugar de la herramienta.
-7. Ejecutar cada programa (`ejecutar.cmd Clase` o `bash ejecutar.sh Clase`) y comparar la salida con la que pide el enunciado. Si se lee teclado, probar redirigiendo la entrada desde un archivo. Corregir y repetir hasta que coincida.
-8. Terminar con un resumen: lista de entregables con su ruta, qué se ha verificado y con qué salida, y lo que no se haya podido comprobar.
+4. Modelos: crear o revisar las entidades del enunciado con los nombres exactos de tablas y columnas.
+5. Configuración: poner o revisar un `<mapping>` por entidad y ajustar la URL.
+6. Programas: completar `main` con las llamadas y la salida del ejercicio. Si faltan herramientas, copiarlas del ejemplo y adaptarlas al modelo (`buscarAutor` → `buscarDepartamento`), sin definir métodos genéricos (`Class<T>`, `T`) ni usar lambdas, salvo que lo pida el enunciado. Cerrar la `SessionFactory` en `finally`. Si piden un programa por ejercicio, crear una clase por ejercicio en `programas/`, con los nombres y métodos correspondientes. Si piden una forma concreta (`inTransaction`, `fromTransaction`, `contains`...), escribir ese código directamente.
+7. Guardar cada archivo en su ruta definitiva en cuanto esté listo. Dejar completos los modelos, la configuración, los programas y los recursos que necesiten para funcionar, sin métodos vacíos ni pasos de implementación pendientes. No compilar, ejecutar, inicializar bases ni lanzar pruebas: el usuario se encarga de comprobarlo.
+8. Al final, completar «Qué he hecho» en `enunciado/enunciado.md`: qué se resolvió, qué archivos se crearon o adaptaron, cómo lanzarlo y qué decisiones se tomaron si el enunciado dejaba margen. Mantener el conjunto de las dos secciones en unas diez líneas. No afirmar que se ha comprobado la ejecución.
 
 ## Estilo
 
-- El de clase: entidades anotadas, `utils.HibernateUtils`, sesiones, transacciones con rollback, `find`/`persist`/`merge`/`remove`, HQL con parámetros nombrados.
+- El de clase: SQLite, entidades anotadas, `utils.HibernateUtils`, sesiones, transacciones con rollback y, según el enunciado, `find`/`persist`/`merge`/`remove` o HQL con parámetros nombrados.
 - Sin Spring, Lombok, DAO ni capas que el enunciado no pida.
-- Comentarios mínimos en el resultado final, solo cuando expliquen algo necesario.
+- Un comentario breve por bloque lógico que explique qué se hace o qué concepto del tema se aplica; evitar repetir operaciones evidentes línea a línea.
+- Usar nombres naturales del enunciado y separar modelos, configuración y programas como en clase. Evitar abstracciones, comentarios de plantilla y herramientas que el ejercicio no necesite.
 - Si el enunciado exige otros nombres de paquete o clase, mandan los del enunciado (actualizar `<mapping>` y ejecutar con el nombre completo).
 
 ## Límites
@@ -45,5 +45,6 @@ Los entregables vienen con una **muestra** (Autor/Libro) que hay que adaptar, no
 - No modificar datos aportados (`.db`, `.sql`) salvo que el enunciado lo pida.
 - No usar `hbm2ddl.auto=create` sobre una base aportada sin pedirlo explícitamente.
 - No tocar `ejemplos/`, `jdk/`, `lib/`, `herramientas/` ni los scripts salvo que haga falta para que funcione.
-- Si `modelo/` o `programas/` contienen trabajo del usuario (no la muestra Autor/Libro), no sobrescribirlo: preguntar.
+- Si `modelo/` o `programas/` contienen trabajo del usuario, no sobrescribirlo: preguntar.
+- Cuando el vigilante indique una reanudación autorizada, revisar primero el estado actual de `src/`. Integrar las aportaciones del usuario en los mismos archivos con cambios localizados; si hay un conflicto que impida conservarlas, señalarlo en el resumen.
 - Si no hay `javac`, avisar y preguntar antes de instalar o descargar nada.

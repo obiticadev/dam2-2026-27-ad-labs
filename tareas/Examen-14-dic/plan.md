@@ -4,7 +4,7 @@
 
 **Objetivo:** un proyecto Java + Hibernate + SQLite que funciona solo (`proyecto/`, hecho) y un generador dentro de la chuleta que, a partir de la descripción del enunciado, un SQL o un `.db`, produce los **tres entregables** listos para colocar en ese proyecto.
 
-**Estado a 14/12/2026:** proyecto terminado y verificado en Windows. Diseño del generador acordado (sección 4). Generador sin implementar.
+**Estado a 14/12/2026:** proyecto y fase 1 (generación desde el formulario en modo base) verificados inicialmente en Windows; última revisión y correcciones verificadas en Fedora. Fase 2 (importar SQL y `.db`) hecha y verificada en Fedora: jsdom, prueba real con Java y Chromium sin ventana desde `file://`. Falta la prueba a mano en un navegador con ventana (Firefox o Chrome). Fase 3 pendiente.
 
 ## 1. Ubicaciones
 
@@ -95,8 +95,7 @@ Lista cerrada de pasos que se traducen a llamadas en `main`: insertar (con relac
 generador/
   especificacion.mjs     validación del formulario (errores {ruta, mensaje})
   generar.mjs            especificación -> { ruta: contenido } de los entregables
-  importar-sql.mjs       SQL -> especificación
-  leer-sqlite.mjs        .db -> sentencias CREATE de sqlite_master
+  importar.js            SQL -> especificación, y .db -> sentencias CREATE de sqlite_master (fase 2: un solo archivo)
   interfaz.mjs           formulario
   tests/                 node --test
   ejemplos/              especificaciones JSON de prueba
@@ -118,7 +117,8 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 - **Formato JSON v1:** `version`, `base` (`archivo`, `esquema`, `confirmarCreate`), `entidades[]` (`clase`, `tabla`, `id`, `campos[]`, `datos[]`, `herramientas[]`), `relaciones[]`, `teclado[]`, `modo`. Datos y herramientas van **dentro de cada entidad** (no en mapas aparte por nombre de clase) para que renombrar una clase no los pierda.
 - **Tipos:** texto, entero, enteroLargo, decimal, fecha, fechaHora, booleano. Obligatorio → primitivo + `nullable = false`; opcional → envoltorio (`Integer`...), como dice la chuleta de tipos de `Libro.java`. BigDecimal y enum: no en esta fase (se avisa).
 - **Relaciones:** `tipo` 11 / 1N / NM; `origen` es el lado «uno» en 1:N y el propietario en 1:1 y N:M. 1:1 por FK única (por defecto) o por clave primaria compartida (`@PrimaryKeyJoinColumn`, versión de los apuntes 8.1/8.2). Cascada: `ALL` en 1:1 y 1:N; en N:M `PERSIST` + `MERGE` (con `ALL`, borrar un profesor borraría sus módulos). Relación de una entidad consigo misma: no soportada (se avisa).
-- **Referencias en los datos iniciales:** en la fila de la entidad que lleva la FK, con la columna FK como clave (`"IdAutor": 1`); en N:M, en la fila del propietario, con el nombre de la tabla intermedia y una lista de ids. Con id autonumérico, el id de una fila es su número de orden (1, 2, 3…), que es el que le dará SQLite en una tabla vacía.
+- **Referencias en los datos iniciales:** en la fila de la entidad que lleva la FK, con la columna FK como clave (`"IdAutor": 1`); en N:M, en la fila del propietario, con el nombre de la tabla intermedia y una lista de referencias. Con id autonumérico, el número indica la fila del formulario y se usa el objeto insertado para esa fila. Si la tabla referenciada ya tiene datos y todavía hay que insertar las filas que dependen de ella, se cancela la carga y se revierte la transacción.
+- **Borradores JSON:** una estructura inválida no sustituye al borrador actual; los datos que no coinciden con ningún campo se conservan y se señalan al generar. Los valores `long` fuera del rango seguro de JavaScript se escriben como texto entre comillas en el JSON.
 - **Formulario fuera de `<article>`**: así no entra en el índice (encabezados de `article`) ni en el buscador (recorre solo `article`).
 - **Prueba real:** copia de `proyecto/` sin `jdk/`, `target/` ni `ejemplos/` en el scratchpad, `JAVA_HOME` = JDK portable, se coloca lo generado, se sustituye el cuerpo de `main` por el «ejercicio» del caso y se ejecuta dos veces (la segunda comprueba que los datos iniciales no se duplican).
 
@@ -134,14 +134,14 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 - [x] Relaciones 1:1 (uni/bi, por FK o por PK), 1:N (bi, solo «uno», solo «muchos»; List/Set; `@OrderBy` y `@OrderColumn`), N:M (uni/bi): contrastadas con 8.1–8.5 (`@IndexColumn` de los apuntes → `@OrderColumn` en Hibernate 7) y ejecutadas en la prueba real (`apuntes.json` reproduce los ejemplos de 8.1–8.5).
 - [x] Prueba real: generar, colocar en una copia de `proyecto/`, compilar y ejecutar para cada caso de prueba (`node generador/tests/prueba-real.mjs`: 5 casos, 0 fallos; dos ejecuciones seguidas comprueban que la carga inicial no duplica).
 - [x] Formulario en la chuleta con desplegables por sección y por entidad, «Hecho →» con ✓, errores junto al campo, Generar al final, resultado con copiar/descargar por archivo, guardar/cargar JSON. Probado con jsdom (`generador/tests/interfaz.test.js`, 8 pruebas).
-- [ ] Probar el formulario en un navegador real desde `file://` sin red: aspecto, foco, portapapeles, descarga, `localStorage` y selector de archivo (pendiente: pedir permiso antes de abrir el navegador).
+- [ ] Probar el formulario en un navegador real desde `file://` sin red: aspecto, foco, portapapeles, descarga, `localStorage` y selector de archivo. Automatizado en Chromium sin ventana (ver «Verificado en la fase 2»); falta hacerlo a mano en un navegador con ventana, y en Firefox.
 
 ### Fase 2 — Importar SQL y `.db`
 
-- [ ] `importar-sql.mjs` con pruebas (SQLite, MySQL, Oracle; FK en línea y de tabla; N:M; `INSERT`).
-- [ ] `leer-sqlite.mjs` con pruebas sobre `.db` reales creados con `PrepararBase`.
-- [ ] Selector de origen en el formulario; avisos de lo no reconocido.
-- [ ] Con `.db` aportado: URL al archivo y política `update`/`validate`, nunca `create` por defecto.
+- [x] `importarSql` (en `generador/importar.js`, JS clásico como el resto) con pruebas: SQLite, MySQL y Oracle; FK en línea, de tabla y con `ALTER TABLE ... ADD`; 1:N, 1:1 por FK única y por PK compartida, N:M; `INSERT` (`tests/importar.test.js`).
+- [x] `leerSqlite` (mismo archivo) con pruebas sobre `.db` creados con `node:sqlite` (páginas interiores, desbordamiento, página de 512 bytes, UTF-16) y en la prueba real sobre la `.db` creada con `PrepararBase`.
+- [x] Selector de origen en el formulario (descripción, SQL pegado o `.sql`, `.db`); avisos de lo no reconocido en una lista bajo el SQL (`tests/interfaz.test.js`).
+- [x] Con `.db` aportado: URL `datos/<nombre del archivo>` y `update`; nunca `create`. Las filas del `.db` no se importan.
 
 ### Fase 3 — Modo completo
 
@@ -156,7 +156,7 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 - [x] `ejemplos/autores-libros/` (demostración de todas las herramientas, repetible) y `ejemplos/profesores/` (no evaluables resueltos).
 - [x] `README.md` como guía de uso; `AGENTS.md` + `CLAUDE.md` para resolver con «ya».
 - [x] Verificado en Windows con `.cmd`, con `.sh` en Git Bash y con `mvn compile`, también desde una ruta con espacios y tildes.
-- [ ] Probar `ejecutar.sh` en Fedora real.
+- [x] Probar `ejecutar.sh` en Fedora con Java 21: plantilla, demostración Autor/Libro repetida, preparación de la base y tres ejercicios de Profesores.
 - [ ] Probar entrada interactiva con tildes en una consola real de Windows (solo probado con entrada redirigida).
 - [ ] Probar la importación del `pom.xml` en el IDE de clase.
 
@@ -174,11 +174,86 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 - `node herramientas/generador/tests/prueba-real.mjs`: copia `proyecto/` a una carpeta temporal (sin `jdk`, `target`, `ejemplos` ni `.db`), quita los modelos de muestra, pone los tres entregables y ejecuta `ejecutar.cmd` con `JAVA_HOME=proyecto/jdk`. Para cada caso: el `Main` generado sin tocar compila y arranca; con el ejercicio de `*.ejercicio.java` la salida coincide con `*.salida.txt` y, en la segunda ejecución, con `*.salida2.txt`. Autor/Libro reproduce la forma del proyecto (solo cambia `nullable = false` en primitivos obligatorios, equivalente).
 - El `proyecto/` original no se modifica (ningún archivo posterior al inicio de la sesión).
 - jsdom 31 instalado en `temario/UT03/herramientas/node_modules` (sin enlaces simbólicos, `nodeLinker: hoisted`), para que funcione en Fedora u otro PC sin instalar nada.
+- Revisión en Fedora: `comprobar.sh` pasó con 40 pruebas del generador y `prueba-real.mjs` con 5 casos. Además, se comprobó en SQLite un `long` exacto (`9007199254740993`), una referencia a un ID real distinto del número de fila y el rechazo de una carga parcial sin alterar los datos existentes.
+
+### Verificado en la fase 2 (14/12/2026, Fedora)
+
+- Decisiones: `importar.js` reúne importador y lector de `.db` (una directiva `@@script` más). El SQL leído de un `.sql` o de un `.db` se muestra en un cuadro y solo cambia el formulario al pulsar «Importar al formulario»; si el SQL no se entiende, el formulario no cambia; si hay borrador, pide una segunda pulsación. Lo que el SQL no dice se propone así y se avisa: navegación bidireccional; cascada solo con `ON DELETE CASCADE` en 1:N. Con id autonumérico, los ids de los `INSERT` se quitan y las referencias pasan a número de fila. Si ningún `INSERT` escribe el id (`INTEGER PRIMARY KEY` de SQLite), el id se marca como autonumérico. Dos FK a la misma tabla reciben atributos con el nombre de la columna (`local_id` → `local`, `partidosLocal`).
+- `bash herramientas/comprobar.sh`: «Todo en verde» (código 0). Validador y buscador sobre las dos versiones (194 consultas, 0 fallos). `node --test` del generador: 67 pruebas. De ellas, 23 son del importador y del lector (`importar.test.js`) y 4 son nuevas del formulario. `chuleta-ad.html` sigue sin el generador.
+- `node herramientas/generador/tests/prueba-real.mjs` con `JAVA_HOME=$HOME/.jdks/jbr-21.0.11`: 7 casos y 0 fallos. Hay dos casos nuevos y los dos dan las mismas salidas verificadas que `profesores-correos`, en dos ejecuciones:
+  - `profesores-correos:sql`: importa `ejemplos/profesores-correos.sql`, una copia de `ejemplos/profesores/datos/inicial.sql`.
+  - `profesores-correos:db`: crea la base con `PrepararBase` en la copia, lee su esquema y la usa con `update`.
+  - En los dos se copian del JSON las herramientas, el teclado y la colección y la cascada, como haría el usuario al revisar.
+- Prueba aparte con el SQL de MySQL de las pruebas: autonuméricos, N:M, `TINYINT(1)`, `DATETIME` y `\'`. Compila y carga los datos iniciales; la FK se traduce a la fila correcta y la segunda ejecución no duplica nada.
+- Revisión de código con subagente: se corrigieron, con prueba de regresión, estos fallos:
+  - Excepción con SQL a medias.
+  - Varias cláusulas `ADD` en un `ALTER TABLE`.
+  - `INTEGER PRIMARY KEY` sin id en los `INSERT`.
+  - `\'` de MySQL.
+  - Atributos repetidos.
+  - Codificación UTF-16 de la `.db`.
+  - Referencias con mayúsculas distintas.
+  - `CREATE TABLE` repetido.
+  - `ON DUPLICATE KEY`.
+  - `POINT` tomado como entero.
+  - Nombre del `.db` perdido al cambiar de origen.
+- Segunda revisión con subagente (revisión final). Se corrigió, con prueba de regresión, lo siguiente:
+  - Escapes de mysqldump (`\"`, `\n`, `\t`...). Solo se aplican si el script es de MySQL (comillas invertidas, `ENGINE=`, `AUTO_INCREMENT`, `LOCK TABLES`). En SQLite y Oracle la barra invertida es literal.
+  - `FULLTEXT KEY` y `SPATIAL KEY`, que se tomaban por columnas y hacían perder todas las filas.
+  - Restricciones que siguen a un `REFERENCES` en línea (`NOT NULL`, `UNIQUE`).
+  - `CREATE UNIQUE INDEX` de una columna: la FK pasa a 1:1. Ahora también se leen del `.db`.
+  - Tamaño de página dañado en el `.db`, que agotaba la memoria. Una `.db` truncada daba un esquema incompleto sin avisar; ahora da error.
+  - Paréntesis sin cerrar: ahora se avisa de «¿sentencia incompleta?».
+  - Disparadores, procedimientos y bloques `BEGIN ... END`: se saltan enteros, sin importar sus `INSERT`.
+  - phpMyAdmin: `ALTER TABLE ... MODIFY ... AUTO_INCREMENT` marca el id como autonumérico.
+  - N:M cuando los `INSERT` no escriben los ids.
+  - Aviso de clave de tipo no soportado.
+  - En la interfaz:
+    - un borrador con cambios solo en Base también pide confirmación;
+    - se muestra qué `.db` se ha leído, y se olvida al escribir otro SQL;
+    - un `.sql` en Latin-1 (ANSI de Windows) se vuelve a leer como Windows-1252;
+    - aviso si la `.db` está en modo WAL.
+- Fuzz en las pruebas: ningún prefijo del SQL real de Profesores lanza una excepción. En `.db` truncadas o con bytes cambiados, `leerSqlite` devuelve SQL o un error propio. Se comprobó que las pruebas nuevas fallan sin el arreglo.
+- Chromium sin ventana (de Playwright, sin añadir nada al proyecto) desde `file://`, con la red bloqueada. Las 19 comprobaciones pasan:
+  - cargar `.sql` con el selector de archivo (`FileReader`), importar, abrir Entidades y mostrar los avisos;
+  - Generar, Descargar y Copiar (portapapeles real);
+  - `localStorage` tras recargar;
+  - SQL inválido que no toca el borrador;
+  - `.db` que no es SQLite, doble pulsación con borrador, `datos/Mi_Base.db` con `update` y sin filas;
+  - radio activable con teclado;
+  - `chuleta-ad.html` sin generador;
+  - 0 peticiones de red y 0 errores de consola.
+  - El guion queda fuera del repositorio, en el scratchpad de la sesión.
+- Prueba real con Java de dos exportaciones típicas, importadas y ejecutadas dos veces (la segunda no duplica):
+  - phpMyAdmin: ids 3 y 7 que pasan a filas 1 y 2 con las FK bien traducidas, `\'`, `\"`, `tinyint(1)`, `decimal` y `date`.
+  - Oracle: bloque `BEGIN ... END` y `/`, `CONSTRAINT`, `NUMBER`, `VARCHAR2(n CHAR)`, `IDENTITY`, `CHECK`, `DEFAULT SYSDATE`, disparador, `TO_DATE`, `TIMESTAMP '...'` y N:M.
+
+### Sin comprobar o limitado (fase 2)
+
+- Sin probar a mano en un navegador con ventana ni en Firefox (solo Chromium sin ventana y jsdom).
+- Fuera de esta fase:
+  - Las filas del `.db`.
+  - Claves compuestas, salvo en tablas intermedias N:M.
+  - FK compuestas o a la misma tabla.
+  - `BLOB` y tipos espaciales.
+  - Columnas calculadas.
+  - `INSERT ... SELECT` e `INSERT ALL`.
+  - `ALTER TABLE` que no añade restricciones (`MODIFY` sin `AUTO_INCREMENT`, `ADD COLUMN`).
+  - Vistas y secuencias; disparadores y bloques PL/SQL se saltan enteros.
+  - Índices únicos de varias columnas.
+  - Todo esto se avisa y no se importa.
+- `NUMBER` sin precisión se importa como entero y se avisa. Una `.db` en modo WAL con cambios sin volcar puede aparecer sin tablas o con un esquema anterior: se avisa siempre que la `.db` esté en modo WAL.
+- Una 1:1 por PK compartida cuyo padre es autonumérico se importa tal cual; `validar()` la marca como error en el formulario.
+- No se avisa desde el importador; lo marca `validar()` junto al campo:
+  - nombres de tabla o columna con espacios, tildes o palabras reservadas;
+  - fechas con hora en una columna `DATE`, segundos con decimales o `0000-00-00`.
+- `CHECK` y `DEFAULT` no se importan: no forman parte de la entidad.
+- Un `INTEGER PRIMARY KEY` de una `.db` sin filas se importa como id manual. Funciona igual, pero hay que dar el id al insertar.
+- Las pruebas del lector usan `node:sqlite`, que existe desde Node 22.13 y muestra un aviso de función experimental. Con un Node más antiguo, esas pruebas fallan.
 
 ### Sin comprobar o limitado (fase 1)
 
 - Formulario en navegador real y desde `file://` (ver casilla). En jsdom, `localStorage` no existe en `file://`; se probó con URL `http`. Si el navegador lo bloquea, el formulario funciona igual pero no recuerda lo escrito al recargar (para eso está Guardar JSON).
-- `prueba-real.mjs` en Fedora (`bash ejecutar.sh`): solo probado en Windows.
 - `@OrderColumn` con 1:N bidireccional: Hibernate 7 muestra el aviso HHH160246 (funciona; el generador lo avisa y obliga a usar `agregar…` para que se guarde la posición).
 - Aplazado: `BigDecimal` y `enum`, relación de una entidad consigo misma, claves compuestas (fuera de alcance), descargar todo en un ZIP. El validador rechaza lo no soportado con un mensaje.
 
@@ -197,6 +272,8 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 - Los módulos ES no cargan desde `file://`: el generador es JS clásico (IIFE que exporta a `module.exports` en Node y a `window.GeneradorHibernate` en el navegador).
 - En `<script>` incrustado hay que escapar `</script` (lo hace `build.py`).
 - jsdom: los objetos de la página son de otro «realm»; en las pruebas se comparan pasando por JSON.
+- Cabecera de SQLite: la codificación de texto es un entero big-endian de 4 bytes en el desplazamiento 56 (el valor está en el byte 59).
+- Para que el usuario pueda revisarlos, los nombres por defecto de los atributos de relación se ajustan validando la especificación importada con `validar()` y renombrando lo que choca.
 
 ## 7. Criterios de aceptación del generador
 
@@ -210,15 +287,15 @@ Decisiones que concretan 4.2–4.6 (tomadas al implementar; ninguna cambia los a
 
 ## 8. Continuación
 
-Fase 1 hecha (salvo la prueba en navegador real). Siguiente acción: con permiso del usuario, abrir `chuleta-ad-personal.html` desde `file://` y probar el formulario a mano; después **fase 2** (importar SQL y `.db`). No crear commits salvo que el usuario lo pida.
+Fases 1 y 2 hechas y probadas también en Chromium sin ventana. Siguiente acción: con permiso del usuario, abrir `chuleta-ad-personal.html` desde `file://` en un navegador con ventana (también Firefox) y probar a mano el formulario y la importación de `.sql` y `.db`; después **fase 3** (modo completo). No crear commits salvo que el usuario lo pida.
 
-## 9. Pendiente para hacer commit y subir al remoto (revisado el 14/12/2026)
+## 9. Registro de la publicación inicial (14/12/2026)
 
-Hay dos repositorios, los dos en la rama `main` y al día con `origin` (GitHub `obiticadev`, por SSH). Todavía no se ha hecho ningún commit del trabajo de la fase 1. `gh` no está instalado, así que no se ha podido ver si los repositorios son públicos o privados.
+La versión inicial de la fase 1 se publicó en `main` en los dos repositorios. No se comprobó su visibilidad.
 
 ### Repositorio `dam2-2026-27` (chuleta y generador)
 
-Cambios actuales:
+Cambios de la publicación inicial:
 - Modificados: `herramientas/build.py`, `test_build.py`, `probar.mjs` y `comprobar.sh`.
 - Nuevos: `herramientas/generador/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `node_modules/` y `chuleta-ad-personal.html`.
 - `chuleta-ad.html` no cambia.
@@ -231,7 +308,7 @@ Cambios actuales:
 
 ### Repositorio `dam2-2026-27-ad-labs` (este plan y `proyecto/`)
 
-Cambios actuales: `tareas/Examen-14-dic/` entero está sin versionar. Entrarían 57 archivos y unos 36 MB, casi todo los 17 JAR de `proyecto/lib/` (el mayor es `hibernate-core` con 15 MB). Ya están ignorados `proyecto/jdk/`, `offline/herramientas/` y las `datos/base.db` generadas.
+Se versionó `tareas/Examen-14-dic/` con los 17 JAR de `proyecto/lib/`. Se excluyeron `proyecto/jdk/`, `offline/herramientas/` y las `datos/base.db` generadas.
 
 - [x] **Quitar las rutas absolutas con el nombre de usuario de Windows de `plan.md`** (sección 1, líneas 11–14). Cambiarlas por rutas relativas al repositorio.
 - [x] **Confirmar la subida de `proyecto/lib/`** Confirmado: se sube. (35 MB de JAR). Es necesaria para compilar sin internet ni Maven, que es lo que se busca. Si no se sube, hay que documentar cómo regenerarla (`mvn dependency:copy-dependencies -DincludeScope=runtime`).
@@ -241,4 +318,3 @@ Cambios actuales: `tareas/Examen-14-dic/` entero está sin versionar. Entrarían
 ### Al final
 
 - [x] **Hacer `git push` de los dos repositorios.** Decidido: directamente a `main`. El resto de repositorios de `DAM2/` (`di`, `pmdm`, `psp`, `python` y `sge-labs`) no tenían cambios locales y estaban al día con su remoto.
-- No bloquea el commit, pero sigue pendiente (ver sección 5): probar el formulario en un navegador real, probar `ejecutar.sh` y `prueba-real.mjs` en Fedora, y las tres pruebas pendientes de la sección 6.

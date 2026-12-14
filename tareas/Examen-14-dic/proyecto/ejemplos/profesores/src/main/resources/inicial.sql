@@ -1,4 +1,4 @@
--- Esquema y datos iniciales. Lo ejecuta programas.PrepararBase.
+-- Esquema y datos iniciales para ejecutar cualquiera de los tres ejercicios.
 -- Cada sentencia termina en ';' al final de una línea.
 
 CREATE TABLE Profesor (
