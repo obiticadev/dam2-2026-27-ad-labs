@@ -17,7 +17,7 @@
 
         <!-- Muestra en consola el SQL que ejecuta Hibernate (líneas "Hibernate: ...") -->
         <property name="hibernate.show_sql">true</property>
-
+        <property name="format_sql">true</property>
         <!-- Qué hace Hibernate con las tablas al arrancar:
              update   crea tablas/columnas que falten, NO borra datos (por defecto)
              validate solo comprueba que coinciden con las entidades
@@ -26,5 +26,8 @@
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- Una línea por cada clase @Entity de modelo/ -->
+        <mapping class="modelo.CorreoElectronico"/>
+        <mapping class="modelo.Profesor"/>
+
     </session-factory>
 </hibernate-configuration>

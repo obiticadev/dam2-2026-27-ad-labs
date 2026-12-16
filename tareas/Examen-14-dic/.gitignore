@@ -7,5 +7,6 @@ proyecto/jdk/
 # Solo la base generada; un .db aportado por el enunciado sí se conserva.
 proyecto/**/datos/base.db
 
-# Salida del proyecto de ejemplos en el IDE.
+# Salidas del proyecto de ejemplos en el IDE (incluida la ubicación anterior).
 /bin/
+/proyecto/ejemplos/bin/

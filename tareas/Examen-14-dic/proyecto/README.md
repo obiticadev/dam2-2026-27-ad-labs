@@ -4,6 +4,8 @@ Proyecto de partida para ejercicios de Hibernate con SQLite. Trae la conexión, 
 
 Para ver las soluciones de clase con **Run Java**, abre la carpeta `Examen-14-dic` en VS Code y sigue el [índice de ejemplos](ejemplos/README.md).
 
+En esa misma ventana, abre `proyecto/src/main/java/programas/Main.java` y pulsa **Run** encima de `main`. El lanzador **Main** usa `programas.Main` del proyecto **Plantilla-UT03** y arranca desde `proyecto/` para que las rutas de `datos/` funcionen.
+
 ---
 
 ## 1. Lo que se entrega

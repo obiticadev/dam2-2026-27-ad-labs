@@ -6,7 +6,7 @@
 
 Si el panel **Problems** dice que un ejercicio no está en el classpath de `dam2.ad-proyecto-hibernate`, esa ventana conserva la importación antigua. Sin cambiar de carpeta, abre `Ctrl+Shift+P`, ejecuta **Java: Clean Java Language Server Workspace** y acepta el reinicio. Espera a que aparezca **Ejemplos-UT03** y vuelve a pulsar **Run**. No uses **Add to Source Path**: las carpetas fuente ya están definidas en `.classpath`.
 
-Al abrir `Examen-14-dic`, la configuración de VS Code carga el proyecto de ejemplos. Para trabajar con la plantilla como proyecto Maven en el IDE, abre `Examen-14-dic/proyecto` en otra ventana.
+Desde `Examen-14-dic`, VS Code carga **Ejemplos-UT03** para estos ejercicios y **Plantilla-UT03** para `proyecto/src/`. Puedes ejecutar ambos desde la misma ventana con los JAR locales.
 
 ## Entrega 1 y Entrega 2
 

@@ -3,6 +3,35 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Ejercicio1",
+            "request": "launch",
+            "mainClass": "programas.Ejercicio1",
+            "projectName": "Plantilla-UT03"
+        },
+        {
+            "type": "java",
+            "name": "PrepararBase",
+            "request": "launch",
+            "mainClass": "herramientas.PrepararBase",
+            "projectName": "Plantilla-UT03"
+        },
+        {
+            "type": "java",
+            "name": "Ejercicio1Crud",
+            "request": "launch",
+            "mainClass": "programas.Ejercicio1Crud",
+            "projectName": "Plantilla-UT03"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "programas.Main",
+            "projectName": "Plantilla-UT03",
+            "cwd": "${workspaceFolder}/proyecto"
+        },
+        {
+            "type": "java",
             "request": "launch",
             "name": "Entrega 1 · Primera inserción",
             "projectName": "Ejemplos-UT03",
